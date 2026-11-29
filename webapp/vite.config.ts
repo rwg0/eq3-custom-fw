@@ -80,7 +80,7 @@ const pwa = VitePWA({
   registerType: 'prompt',
   includeAssets: ['apple-touch-icon.png'],
   manifest: {
-    name: 'eQ-3 thermostat',
+    name: 'eQ-3 Thermostat',
     short_name: 'Thermostat',
     description: 'Set up and drive eQ-3 radiator thermostats over Bluetooth.',
     theme_color: '#0f1722',
