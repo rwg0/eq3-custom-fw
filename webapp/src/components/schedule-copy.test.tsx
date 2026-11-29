@@ -168,3 +168,42 @@ test('changing the day being edited shuts the panel, so a stale Copy cannot fire
   expect(summary()).toContain('Copy Saturday to')
   expect(summary()).not.toContain('Copy onto')
 })
+
+test('temperature buttons adjust only their own period in half-degree steps', async () => {
+  answer = (day) => [0x21, day, 42, 120, ...Array.from({ length: 6 }, () => [34, 144]).flat()]
+  await mount()
+
+  const sliders = () => [...document.body.querySelectorAll('[role="slider"]')]
+  const adjust = async (label: string, index: number) => {
+    const button = document.body.querySelectorAll<HTMLButtonElement>(`button[aria-label="${label}"]`)[index]!
+    await act(async () => button.click())
+  }
+  const values = () => sliders().map((slider) => slider.getAttribute('aria-valuenow'))
+
+  expect(values()).toEqual(['21', '17'])
+  await adjust('Decrease temperature', 0)
+  expect(values()).toEqual(['20.5', '17'])
+  await adjust('Increase temperature', 1)
+  await adjust('Increase temperature', 1)
+  expect(values()).toEqual(['20.5', '18'])
+  await click('Tue')
+  expect(values()).toEqual(['21', '17'])
+  await click('Mon')
+  expect(values()).toEqual(['20.5', '18'])
+})
+
+test('temperature buttons stop at the thermostat limits', async () => {
+  answer = (day) => [0x21, day, 9, 120, ...Array.from({ length: 6 }, () => [60, 144]).flat()]
+  await mount()
+
+  const decrease = document.body.querySelectorAll<HTMLButtonElement>('button[aria-label="Decrease temperature"]')
+  const increase = document.body.querySelectorAll<HTMLButtonElement>('button[aria-label="Increase temperature"]')
+  expect(decrease[0]!.disabled).toBe(true)
+  expect(increase[1]!.disabled).toBe(true)
+  await act(async () => increase[0]!.click())
+  await act(async () => decrease[1]!.click())
+  expect([...document.body.querySelectorAll('[role="slider"]')].map((s) => s.getAttribute('aria-valuenow')))
+    .toEqual(['5', '29.5'])
+  expect(decrease[0]!.disabled).toBe(false)
+  expect(increase[1]!.disabled).toBe(false)
+})

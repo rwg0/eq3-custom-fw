@@ -1,5 +1,5 @@
 import { useAtomValue } from 'jotai'
-import { FolderOpen, Plus, Trash2 } from 'lucide-react'
+import { FolderOpen, Minus, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { log } from '@/state/log'
@@ -234,18 +234,38 @@ function DayEditor({ day, onChange }: { day: Day; onChange: (d: Day) => void }) 
   return (
     <div className="space-y-2">
       {rows.map((s, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <Slider
-            min={TEMP_MIN}
-            max={TEMP_MAX}
-            step={TEMP_STEP}
-            value={[s.temp]}
-            onValueChange={([v]) => onChange(setTemp(day, i, v!))}
-            aria-label="Temperature"
-            className="min-w-0 flex-1 py-4"
-          />
-          <span className="w-9 shrink-0 text-right text-sm tabular-nums">{tempText(s.temp)}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">until</span>
+        <div key={i} className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Decrease temperature"
+              disabled={s.temp <= TEMP_MIN}
+              onClick={() => onChange(setTemp(day, i, s.temp - TEMP_STEP))}
+            >
+              <Minus />
+            </Button>
+            <Slider
+              min={TEMP_MIN}
+              max={TEMP_MAX}
+              step={TEMP_STEP}
+              value={[s.temp]}
+              onValueChange={([v]) => onChange(setTemp(day, i, v!))}
+              aria-label="Temperature"
+              className="min-w-0 flex-1 py-4"
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Increase temperature"
+              disabled={s.temp >= TEMP_MAX}
+              onClick={() => onChange(setTemp(day, i, s.temp + TEMP_STEP))}
+            >
+              <Plus />
+            </Button>
+            <span className="w-9 shrink-0 text-right text-sm tabular-nums">{tempText(s.temp)}</span>
+          </div>
+          <span className="ml-auto shrink-0 text-xs text-muted-foreground">until</span>
           {s.until === null ? (
             // The input's border and padding, invisible, so "24:00" lines up with the times above.
             <span className="w-[6.5rem] shrink-0 border border-transparent px-3 py-2 text-sm tabular-nums text-muted-foreground">
