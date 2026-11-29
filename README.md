@@ -1,10 +1,14 @@
-# eQ-3 custom firmware
+# Android App
 
 This fork only adds the AndroidApp (which was created using Copilot to port the web app to a native Android app). 
 
 The Android App avoids the problems of the web app losing contact with the devices due to web bluetooth limitations. You can export your existing devices from the web app and then import into the Android App.
 
 See the androidapp folder or the list of releases.
+
+From here on down is the original Readme...
+
+# eQ-3 custom firmware
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/dbuezas)
 
